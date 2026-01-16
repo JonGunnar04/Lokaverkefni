@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { createUser, getUserByEmail } from '../models/userModel';
+import jwt from 'jsonwebtoken';
 
 export const registerController = async (
   req: Request,
@@ -27,9 +28,7 @@ export const registerController = async (
     });
   } catch (err) {
     console.log(err);
-    res
-      .status(500)
-      .json({ error: 'Failed to register user', details: err });
+    res.status(500).json({ error: 'Failed to register user', details: err });
   }
 };
 
@@ -52,8 +51,24 @@ export const loginController = async (
       return;
     }
 
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      res.status(500).json({ error: 'JWT_SECRET is not configured' });
+      return;
+    }
+
+    const expiresIn = (process.env.JWT_EXPIRES_IN ||
+      '1h') as unknown as jwt.SignOptions['expiresIn'];
+
+    const token = jwt.sign(
+      { id: user.id, email: user.email, role: user.role },
+      secret as jwt.Secret,
+      { expiresIn }
+    );
+
     res.status(200).json({
       message: 'Login successful',
+      token,
       user: {
         id: user.id,
         name: user.name,
@@ -63,8 +78,6 @@ export const loginController = async (
     });
   } catch (err) {
     console.log(err);
-    res
-      .status(500)
-      .json({ error: 'Failed to login user', details: err });
+    res.status(500).json({ error: 'Failed to login user', details: err });
   }
 };
