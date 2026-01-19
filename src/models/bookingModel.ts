@@ -11,7 +11,6 @@ export interface Booking {
   cancelled_at: Date | null;
 }
 
-// Create booking and decrement tickets
 export const createBooking = async (
   userId: number,
   eventId: number,
@@ -74,7 +73,6 @@ export const createBooking = async (
   }
 };
 
-// Booking history for user
 export const getBookingsForUser = async (userId: number) => {
   try {
     const result = await db.any(
@@ -107,7 +105,6 @@ export const getBookingsForUser = async (userId: number) => {
   }
 };
 
-// Cancel booking
 export const cancelBooking = async (
   userId: number,
   bookingId: number

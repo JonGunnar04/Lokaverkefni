@@ -15,7 +15,7 @@ router.post(
   '/',
   requireAuth,
   validate(createBookingSchema),
-  createBookingController
+  createBookingController,
 );
 router.post('/:id/cancel', requireAuth, cancelBookingController);
 

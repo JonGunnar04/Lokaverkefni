@@ -5,7 +5,7 @@ import jwt from 'jsonwebtoken';
 
 export const registerController = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { name, email, password } = req.body;
@@ -34,7 +34,7 @@ export const registerController = async (
 
 export const loginController = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { email, password } = req.body;
@@ -63,7 +63,7 @@ export const loginController = async (
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
       secret as jwt.Secret,
-      { expiresIn }
+      { expiresIn },
     );
 
     res.status(200).json({

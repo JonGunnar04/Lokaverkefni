@@ -9,6 +9,7 @@ import {
   getMeController,
   updateMeController,
   updatePasswordController,
+  deleteMeController,
 } from '../controllers/usersController';
 
 const router = express.Router();
@@ -18,13 +19,14 @@ router.put(
   '/me',
   requireAuth,
   validate(updateProfileSchema),
-  updateMeController
+  updateMeController,
 );
 router.put(
   '/me/password',
   requireAuth,
   validate(updatePasswordSchema),
-  updatePasswordController
+  updatePasswordController,
 );
+router.delete('/me', requireAuth, deleteMeController);
 
 export default router;

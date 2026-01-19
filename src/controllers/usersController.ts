@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import {
   getUserByEmail,
   getUserById,
+  deleteUserAccount,
   updateUserPasswordHash,
   updateUserProfile,
 } from '../models/userModel';
@@ -101,5 +102,27 @@ export const updatePasswordController = async (
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: 'Failed to update password', details: err });
+  }
+};
+
+export const deleteMeController = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const user = (req as any).user as { id: number };
+
+    const me = await getUserById(user.id);
+    if (!me) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+
+    await deleteUserAccount(user.id);
+
+    res.status(200).json({ message: 'Account deleted successfully' });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: 'Failed to delete account', details: err });
   }
 };

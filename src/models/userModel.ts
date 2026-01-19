@@ -104,3 +104,58 @@ export const updateUserPasswordHash = async (
     throw new Error('Error updating user password: ' + err);
   }
 };
+
+export const deleteUserAccount = async (userId: number): Promise<void> => {
+  try {
+    await db.tx(async (t) => {
+      const futureBookings = await t.any<{
+        booking_id: number;
+        event_id: number;
+        quantity: number;
+        capacity: number;
+      }>(
+        `
+        SELECT
+          b.id AS booking_id,
+          b.event_id,
+          b.quantity,
+          e.capacity
+        FROM bookings b
+        JOIN events e ON e.id = b.event_id
+        WHERE b.user_id = $1
+          AND b.status = 'CONFIRMED'
+          AND e.starts_at > NOW()
+        FOR UPDATE;
+        `,
+        [userId]
+      );
+
+      for (const b of futureBookings) {
+        await t.none(
+          `
+          UPDATE bookings
+          SET status = 'CANCELLED',
+              cancelled_at = NOW()
+          WHERE id = $1;
+          `,
+          [b.booking_id]
+        );
+
+        await t.none(
+          `
+          UPDATE events
+          SET tickets_available = LEAST(capacity, tickets_available + $1)
+          WHERE id = $2;
+          `,
+          [b.quantity, b.event_id]
+        );
+      }
+
+      await t.none('DELETE FROM users WHERE id = $1', [userId]);
+    });
+
+    console.log('Deleted user account successfully:', userId);
+  } catch (err) {
+    throw new Error('Error deleting user account: ' + err);
+  }
+};

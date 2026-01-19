@@ -6,7 +6,7 @@ import {
 
 export const getAllEventsController = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const { categoryId, venueId, city, from, to, sort } = req.query;
@@ -87,7 +87,7 @@ export const getAllEventsController = async (
 
 export const getEventController = async (
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> => {
   try {
     const id = Number(req.params.id);
